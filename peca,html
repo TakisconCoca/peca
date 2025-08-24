@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fondo Animado</title>
+<style>
+  :root{
+    --btn-bg: rgba(255,255,255,0.85);
+    --btn-color: #111;
+  }
+  body{
+    margin:0;
+    overflow:hidden;
+    font-family: system-ui, Arial, sans-serif;
+    transition: color .3s ease, background-color .3s ease;
+  }
+
+  #fondo{
+    position:fixed;
+    inset:0;
+    background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+    background-size:cover;
+    background-position:center;
+    transition: background 0.8s ease;
+    z-index:-3;
+  }
+
+  #capa-efectos{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-1;
+  }
+
+  #overlay{
+    position:fixed;
+    inset:0;
+    background:black;
+    opacity:0;
+    pointer-events:none;
+    z-index:-2;
+    transition:opacity 0.5s ease;
+  }
+
+  /* 🔹 Botones */
+  .botones{
+    position:absolute;
+    top:70px;
+    left:0;
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:12px;
+    z-index:100;
+    background:transparent;
+  }
+  button{
+    padding:8px 14px;
+    border:none; border-radius:12px; cursor:pointer;
+    font-weight:700;
+    color:#333;
+    box-shadow: 0 3px 5px rgba(0,0,0,.15);
+    transition: transform .1s ease, background .3s ease;
+  }
+  button:hover{ transform: translateY(-2px); }
+  button:active{ transform: translateY(0); }
+
+  /* 🎨 Colores pasteles */
+  #btn-degradados{ background:#e0c3fc; }
+  #btn-wallpapers{ background:#ffd6e0; }
+  #btn-efectos{ background:#d6f5ff; }
+  #btn-tema{ background:#e0ffd6; }
+  #btn-frases{ background:#fff7d6; }
+
+  .credit{
+    position:fixed;
+    bottom:25px;
+    width:100%;
+    text-align:center;
+    font-size:12px;
+    color:rgba(255,255,255,0.6);
+    font-weight:500;
+    letter-spacing:1px;
+    z-index:5;
+    animation: parpadeo 2s linear infinite;
+  }
+
+  .autor{
+    position:fixed;
+    bottom:5px;
+    width:100%;
+    text-align:center;
+    font-size:12px;
+    color:rgba(255,255,255,0.6);
+    font-weight:500;
+    letter-spacing:1px;
+    z-index:5;
+  }
+
+  @keyframes parpadeo {
+    0%,100%{opacity:0.5}
+    50%{opacity:1}
+  }
+
+  #frase-dia{
+    position:fixed;
+    bottom:70px;
+    width:100%;
+    text-align:center;
+    font-size:18px;
+    font-weight:600;
+    color:#fff;
+    z-index:10;
+  }
+
+  #frase-overlay{
+    position:absolute;
+    background: rgba(0,0,0,0.5);
+    border-radius:6px;
+    z-index:9;
+    pointer-events:none;
+  }
+
+  /* ✨ Animación de efectos (subir desde abajo) */
+  .efx{
+    position:absolute;
+    bottom:-40px;
+    animation: subir linear forwards;
+  }
+  @keyframes subir {
+    from { transform: translateY(0); opacity:1; }
+    to { transform: translateY(-110vh); opacity:0; }
+  }
+</style>
+</head>
+<body>
+  <div id="fondo"></div>
+  <div id="overlay"></div>
+  <div id="capa-efectos"></div>
+
+  <!-- 🔹 Botones -->
+  <div class="botones">
+    <button id="btn-degradados">DEGRADADOS</button>
+    <button id="btn-wallpapers">WALLPAPERS</button>
+    <button id="btn-efectos">EFECTOS</button>
+    <button id="btn-tema">MODO</button>
+    <button id="btn-frases">FRASES</button>
+  </div>
+
+  <div id="frase-dia"></div>
+  <div id="frase-overlay"></div>
+  <div class="credit">XAT.COM/PECADORES069</div>
+  <div class="autor">Diseño hecho por тaкιѕ™</div>
+
+<script>
+  // ✅ Fondos y wallpapers
+  const degradadosDia = [
+    "linear-gradient(45deg,#ff9a9e,#fad0c4)","linear-gradient(45deg,#a1c4fd,#c2e9fb)",
+    "linear-gradient(45deg,#fbc2eb,#a6c1ee)","linear-gradient(45deg,#84fab0,#8fd3f4)",
+    "linear-gradient(45deg,#ffecd2,#fcb69f)","linear-gradient(45deg,#f6d365,#fda085)",
+    "linear-gradient(45deg,#fdfbfb,#ebedee)","linear-gradient(45deg,#e0c3fc,#8ec5fc)",
+    "linear-gradient(45deg,#a18cd1,#fbc2eb)","linear-gradient(45deg,#f093fb,#f5576c)"
+  ];
+
+  const wallpapers = [
+    "url('https://xatimg.com/image/Y9BNCDS42TUR.jpg')",
+    "url('https://xatimg.com/image/4AlyCud8CXm5.jpg')",
+    "url('https://xatimg.com/image/OstF9nhidMhy.jpg')",
+    "url('https://xatimg.com/image/r3kfvjEyfZj4.png')",
+    "url('https://xatimg.com/image/XFOjP2Pnsc0E.png')",
+    "url('https://xatimg.com/image/NGd9dthwjDOt.jpg')"
+  ];
+
+  let usandoDegradados = true;
+  let indiceFondo = 0;
+  const fondoEl = document.getElementById('fondo');
+
+  function aplicarFondo(){
+    if(usandoDegradados){
+      fondoEl.style.background = degradadosDia[indiceFondo];
+      fondoEl.style.backgroundSize = "400% 400%";
+      fondoEl.style.backgroundPosition = "center";
+    } else {
+      fondoEl.style.background = wallpapers[indiceFondo];
+      fondoEl.style.backgroundSize = "cover";
+      fondoEl.style.backgroundPosition = "center";
+    }
+  }
+
+  // 🔁 Avanzar fondos manualmente
+  document.getElementById("btn-degradados").addEventListener("click", ()=>{
+    usandoDegradados = true;
+    indiceFondo = (indiceFondo + 1) % degradadosDia.length;
+    aplicarFondo();
+  });
+
+  document.getElementById("btn-wallpapers").addEventListener("click", ()=>{
+    usandoDegradados = false;
+    indiceFondo = (indiceFondo + 1) % wallpapers.length;
+    aplicarFondo();
+  });
+
+  // 🎇 Efectos en bucle manual
+  const capa = document.getElementById('capa-efectos');
+  const efectos = [
+    ['♥️','💚'],['✨','💫'],['🌸','🌼'],['🍂','🍁'],['❄️','☃️'],
+    ['🔥','💥'],['🌊','💧'],['🎈','🎉'],['🍎','🍓'],['😄','😂']
+  ];
+  let efectoIndex = -1;
+
+  function crearEfecto(){
+    efectoIndex = (efectoIndex + 1) % (efectos.length+1); // +1 para dejarlo vacío al final
+    capa.innerHTML = "";
+    if(efectoIndex < efectos.length){
+      const tipoActual = efectos[efectoIndex];
+      for(let i=0;i<50;i++){
+        const e = document.createElement('div');
+        e.className = 'efx';
+        e.textContent = tipoActual[Math.floor(Math.random()*tipoActual.length)];
+        e.style.left = (Math.random()*100) + 'vw';
+        e.style.fontSize = (16 + Math.random()*24) + 'px';
+        e.style.animationDuration = (5 + Math.random()*8) + 's';
+        capa.appendChild(e);
+        setTimeout(()=> e.remove(), 8000);
+      }
+      document.getElementById('btn-efectos').textContent = "Efectos: " + tipoActual.join('');
+    } else {
+      document.getElementById('btn-efectos').textContent = "EFECTOS";
+    }
+  }
+
+  document.getElementById("btn-efectos").addEventListener("click", crearEfecto);
+
+  // 🌗 MODO overlay
+  const overlay = document.getElementById("overlay");
+  let nivel = 0;
+  document.getElementById("btn-tema").addEventListener("click", ()=>{
+    nivel = (nivel + 0.2 <= 1) ? nivel + 0.2 : 0;
+    overlay.style.opacity = nivel;
+    document.getElementById("btn-tema").textContent = `MODO ${Math.round(nivel*100)}%`;
+  });
+
+  // 📜 Frases con overlay
+  const frases = [
+    "Hoy es un buen día 🌞","Cree en ti ✨","Lo mejor está por venir 💫","Sonríe más 😄",
+    "Vive el presente ⏳","Hazlo con pasión ❤️","Sé tú mismo 🌸","Disfruta cada momento 🌈",
+    "Nunca te rindas 💪","Sueña en grande 🌙","Hazlo posible 🔥","Agradece siempre 🙏"
+  ];
+  let indiceFrase = 0;
+  const fraseEl = document.getElementById('frase-dia');
+  const fraseOverlay = document.getElementById('frase-overlay');
+
+  function mostrarFrase(){
+    fraseEl.textContent = frases[indiceFrase];
+    setTimeout(()=>{ // Ajustar overlay al tamaño del texto
+      const rect = fraseEl.getBoundingClientRect();
+      fraseOverlay.style.width = rect.width + 20 + 'px';
+      fraseOverlay.style.height = rect.height + 10 + 'px';
+      fraseOverlay.style.left = rect.left - 10 + 'px';
+      fraseOverlay.style.top = rect.top - 5 + 'px';
+    }, 50);
+    indiceFrase = (indiceFrase + 1) % frases.length;
+  }
+  document.getElementById("btn-frases").addEventListener("click", mostrarFrase);
+
+  // Inicial
+  aplicarFondo();
+  mostrarFrase();
+</script>
+</body>
+</html>
